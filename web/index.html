@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171b1d">
+  <title>Password Tool</title>
+  <!-- Load pinned browser libraries before the application script. -->
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/zxcvbn@4.4.2/dist/zxcvbn.js" integrity="sha256-9CxlH0BQastrZiSQ8zjdR6WVHTMSA5xKuP5QkEhPNRo=" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/hash-wasm@4.12.0/dist/index.umd.min.js" integrity="sha256-TeJ3LSRYcQx4wA4B+MkdQ0E2ZUfgEJTdA6T9A854arQ=" crossorigin="anonymous"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <!-- Main responsive shell shared by the Generate and Test panels. -->
+  <main class="app-shell">
+    <!-- Product title and local-processing status. -->
+    <header class="app-header">
+      <div class="brand-mark" aria-hidden="true">P</div>
+      <div>
+        <p class="eyebrow">PRIVATE NETWORK TOOL</p>
+        <h1>Password Workshop</h1>
+      </div>
+      <span class="privacy-chip"><span class="status-dot"></span> Browser-only processing</span>
+    </header>
+
+    <!-- Switch between password generation and strength testing. -->
+    <nav class="tabs" role="tablist" aria-label="Password tools">
+      <button class="tab-button is-active" id="generate-tab" type="button" role="tab" aria-selected="true" aria-controls="generate-panel">Generate</button>
+      <button class="tab-button" id="test-tab" type="button" role="tab" aria-selected="false" aria-controls="test-panel">Test</button>
+    </nav>
+
+    <!-- Generate a password, adjust its rules, and optionally hash it. -->
+    <section class="tool-panel" id="generate-panel" role="tabpanel" aria-labelledby="generate-tab">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">NEW PASSWORD</p>
+          <h2>Your New Password</h2>
+        </div>
+        <button class="button button-copy" id="copy-button" type="button" title="Copy generated output">Copy</button>
+      </div>
+
+      <div class="output-row">
+        <label class="visually-hidden" for="generated-output">Generated password or hash</label>
+        <textarea id="generated-output" rows="2" readonly spellcheck="false" aria-live="polite"></textarea>
+        <button class="button button-primary" id="generate-button" type="button">Generate</button>
+      </div>
+      <p class="inline-status" id="generate-status" aria-live="polite"></p>
+
+      <div class="strength-line">
+        <span class="strength-caption">Estimated strength</span>
+        <progress class="strength-meter" id="generated-meter" max="100" value="0" data-level="strong" aria-label="Generated password estimated strength"></progress>
+        <strong class="strength-label" id="generated-strength" data-level="strong">Strong</strong>
+        <span class="entropy-value" id="generated-entropy"></span>
+      </div>
+
+      <div class="length-control">
+        <label for="length-slider">Length</label>
+        <input id="length-slider" type="range" min="4" max="64" value="20">
+        <output id="length-output" for="length-slider">20</output>
+      </div>
+
+      <fieldset class="options-panel">
+        <legend>Set Your Rules</legend>
+        <div class="option-grid">
+          <label class="option"><input id="include-uppercase" type="checkbox" checked><span class="sample sample-upper">ABC</span> Uppercase</label>
+          <label class="option"><input id="include-lowercase" type="checkbox" checked><span class="sample sample-lower">abc</span> Lowercase</label>
+          <label class="option"><input id="include-digits" type="checkbox" checked><span class="sample sample-digits">123</span> Numbers</label>
+          <label class="option"><input id="include-symbols" type="checkbox" checked><span class="sample sample-symbols">!@#</span> Symbols</label>
+          <label class="option option-wide"><input id="exclude-ambiguous" type="checkbox"> Exclude ambiguous characters (I, l, 1, O, 0)</label>
+        </div>
+        <div class="option-divider"></div>
+        <label class="option option-hash"><input id="hash-output" type="checkbox"> Hash output with scrypt</label>
+        <label class="option option-hash" id="salt-option"><input id="use-salt" type="checkbox" checked disabled> Use a random salt (recommended)</label>
+        <p class="option-note" id="hash-note">Hash output is for storage and verification; most websites require the original password.</p>
+      </fieldset>
+    </section>
+
+    <!-- Score a typed password and show attack-specific estimates. -->
+    <section class="tool-panel" id="test-panel" role="tabpanel" aria-labelledby="test-tab" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PASSWORD CHECK</p>
+          <h2>Test a password</h2>
+        </div>
+        <button class="button button-quiet" id="clear-test" type="button">Clear</button>
+      </div>
+      <p class="panel-description">Type or paste a password to check its patterns and estimated strength.</p>
+      <div class="test-input-row">
+        <label class="visually-hidden" for="test-password">Password to test</label>
+        <input id="test-password" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter a password" maxlength="100">
+        <button class="button button-quiet" id="toggle-visibility" type="button" aria-pressed="true">Hide</button>
+      </div>
+      <div class="test-result" aria-live="polite">
+        <div class="test-strength-heading">
+          <strong class="strength-label" id="test-strength" data-level="none">Enter a password</strong>
+          <span class="score-value" id="test-score"></span>
+        </div>
+        <progress class="strength-meter" id="test-meter" max="4" value="0" data-level="weak" aria-label="Password strength score"></progress>
+        <p class="test-warning" id="test-warning"></p>
+        <ul class="suggestions" id="test-suggestions"></ul>
+        <div class="estimate-list" id="estimate-list" hidden>
+          <h3>Estimated time to crack</h3>
+          <p>Actual time varies with attack speed, hash type, and rate limits.</p>
+          <div class="estimate-row"><span>Online, rate-limited</span><strong id="online-estimate"></strong></div>
+          <div class="estimate-row"><span>Offline, slow hash</span><strong id="slow-estimate"></strong></div>
+          <div class="estimate-row"><span>Offline, fast hash</span><strong id="fast-estimate"></strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Explain where password processing happens. -->
+    <footer class="app-footer">
+      <span>Passwords stay in this browser and are never sent to the LAN server.</span>
+      <span id="library-status" aria-live="polite">Loading local analysis tools…</span>
+    </footer>
+  </main>
+</body>
+</html>
