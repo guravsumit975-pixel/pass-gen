@@ -19,7 +19,7 @@ class StaticAppHandler(SimpleHTTPRequestHandler):
         self.send_header(
             "Content-Security-Policy",
             "default-src 'self'; "
-            "script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; "
+            "script-src 'self' 'wasm-unsafe-eval'; "
             "style-src 'self'; "
             "connect-src 'self'; "
             "img-src 'self' data:; "

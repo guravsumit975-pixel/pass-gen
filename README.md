@@ -34,7 +34,7 @@ The desktop application opens as a window. To access the browser version over yo
 
 The server prints a local address and a LAN address. Open the LAN address from another device on the same network. If Windows Firewall prompts, allow access only on private networks. Do not expose or port-forward this server to the public internet.
 
-The Python server serves static files only. Password generation, strength analysis, hashing, and salting happen in each visitor's browser; password inputs are not sent to the server. The browser version loads pinned zxcvbn and hash-wasm scripts from jsDelivr, so clients need internet access for those libraries. The desktop app continues to use the Python implementations.
+The Python server serves static files only. Password generation, strength analysis, hashing, and salting happen in each visitor's browser; password inputs are not sent to the server. The browser loads zxcvbn 4.4.2 and hash-wasm 4.12.0 from the project's `web/vendor/` directory, so it can run without internet access. The desktop app uses the Python implementations.
 
 ## Test
 

@@ -201,28 +201,41 @@
     }
   }
 
+  function resetAssessment(message, warning = "") {
+    controls.testStrength.textContent = message;
+    controls.testScore.textContent = "";
+    controls.testMeter.value = 0;
+    controls.testWarning.textContent = warning;
+    controls.testSuggestions.replaceChildren();
+    controls.estimates.hidden = true;
+    setStrength("none", controls.testMeter, controls.testStrength);
+  }
+
   // Assess typed input locally and refresh the strength and crack-time UI.
   function assessTypedPassword() {
-    const password = controls.testPassword.value;
+    let password = controls.testPassword.value;
     if (!password) {
-      controls.testStrength.textContent = "Enter a password";
-      controls.testScore.textContent = "";
-      controls.testMeter.value = 0;
-      controls.testWarning.textContent = "";
-      controls.testSuggestions.replaceChildren();
-      controls.estimates.hidden = true;
-      setStrength("none", controls.testMeter, controls.testStrength);
+      resetAssessment("Enter a password");
+      return;
+    }
+
+    const encoded = password.trim();
+    if (/^scrypt\$n=\d+,r=\d+,p=\d+\$(?:-|[0-9a-f]{32})\$[0-9a-f]{64}$/i.test(encoded)) {
+      if (encoded !== controls.output.value || !state.generatedSecret) {
+        resetAssessment("Original password required", "Enter the original password to assess this hash.");
+        return;
+      }
+      password = state.generatedSecret;
+    }
+
+    const maxAnalysisLength = 100;
+    if (password.length > 2 * maxAnalysisLength || Array.from(password).length > maxAnalysisLength) {
+      resetAssessment("Password too long", `Enter a password of up to ${maxAnalysisLength} characters.`);
       return;
     }
 
     if (typeof window.zxcvbn !== "function") {
-      controls.testStrength.textContent = "Strength library unavailable";
-      controls.testScore.textContent = "";
-      controls.testMeter.value = 0;
-      controls.testWarning.textContent = "Check your internet connection and reload to load the local analyzer.";
-      controls.testSuggestions.replaceChildren();
-      controls.estimates.hidden = true;
-      setStrength("none", controls.testMeter, controls.testStrength);
+      resetAssessment("Strength library unavailable", "Reload the page to load the local analyzer.");
       return;
     }
 

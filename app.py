@@ -382,15 +382,19 @@ class PasswordGeneratorApp(ctk.CTk):
 
     def analyze_entered_password(self, event=None):
         """Assess the typed password and display score, estimates, and tips."""
-        password = self.test_password_var.get()
-        if not password:
-            self.test_strength_label.configure(text="Enter a password to assess", text_color="#E6A84A")
+        try:
+            assessment = assess_password(
+                self.test_password_var.get(),
+                generated_output=self.password_var.get(),
+                generated_password=self.generated_secret,
+            )
+        except ValueError as error:
+            self.test_strength_label.configure(text=str(error), text_color="#E6A84A")
             self.test_strength_bar.set(0)
             self.test_crack_time_label.configure(text="")
             self.test_feedback_label.configure(text="")
             return
 
-        assessment = assess_password(password)
         colors = ("#E76F6F", "#E76F6F", "#E6A84A", "#E6A84A", "#54CFA0")
         color = colors[assessment.score]
         self.test_strength_label.configure(

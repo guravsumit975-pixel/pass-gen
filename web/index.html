@@ -7,8 +7,8 @@
   <title>Password Tool</title>
   <!-- Load pinned browser libraries before the application script. -->
   <link rel="stylesheet" href="/styles.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/zxcvbn@4.4.2/dist/zxcvbn.js" integrity="sha256-9CxlH0BQastrZiSQ8zjdR6WVHTMSA5xKuP5QkEhPNRo=" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/hash-wasm@4.12.0/dist/index.umd.min.js" integrity="sha256-TeJ3LSRYcQx4wA4B+MkdQ0E2ZUfgEJTdA6T9A854arQ=" crossorigin="anonymous"></script>
+  <script defer src="/vendor/zxcvbn.js" integrity="sha256-9CxlH0BQastrZiSQ8zjdR6WVHTMSA5xKuP5QkEhPNRo="></script>
+  <script defer src="/vendor/hash-wasm.js" integrity="sha256-TeJ3LSRYcQx4wA4B+MkdQ0E2ZUfgEJTdA6T9A854arQ="></script>
   <script defer src="/app.js"></script>
 </head>
 <body>
@@ -85,10 +85,10 @@
         </div>
         <button class="button button-quiet" id="clear-test" type="button">Clear</button>
       </div>
-      <p class="panel-description">Type or paste a password to check its patterns and estimated strength.</p>
+      <p class="panel-description">Enter a password or paste the current generated hash to check the original password’s strength.</p>
       <div class="test-input-row">
         <label class="visually-hidden" for="test-password">Password to test</label>
-        <input id="test-password" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter a password" maxlength="100">
+        <input id="test-password" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter a password">
         <button class="button button-quiet" id="toggle-visibility" type="button" aria-pressed="true">Hide</button>
       </div>
       <div class="test-result" aria-live="polite">

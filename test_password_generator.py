@@ -100,6 +100,25 @@ class AssessPasswordTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             assess_password("")
 
+    def test_analysis_length_boundary(self):
+        """Analyze the full supported input and reject longer passwords."""
+        password = "a" * 100
+        self.assertEqual(assess_password(password).label, "Weak")
+        with self.assertRaisesRegex(ValueError, "up to 100 characters"):
+            assess_password(password + "a")
+
+    def test_current_generated_hash_is_assessed_using_original_password(self):
+        password = "password123"
+        for use_salt in (True, False):
+            with self.subTest(use_salt=use_salt):
+                output = hash_password(password, use_salt=use_salt)
+                self.assertEqual(
+                    assess_password(output, generated_output=output, generated_password=password),
+                    assess_password(password),
+                )
+                with self.assertRaisesRegex(ValueError, "original password"):
+                    assess_password(output, generated_output="different", generated_password=password)
+
 
 class PasswordHashTests(unittest.TestCase):
     """Check scrypt encoding, salt behavior, and password verification."""
